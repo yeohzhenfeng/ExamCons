@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>测试网站（题库管理 + 考试 + 报告）</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --muted:#93a4c7;
+      --text:#e9efff;
+      --line:#22304d;
+      --ok:#35d07f;
+      --bad:#ff5d6c;
+      --warn:#ffcc66;
+      --btn:#2b6cff;
+      --btn2:#1a2440;
+      --chip:#1d2a4a;
+      --shadow: 0 14px 34px rgba(0,0,0,.35);
+      --r: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC","Microsoft Yahei", sans-serif;
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(43,108,255,.22), transparent 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(53,208,127,.18), transparent 55%),
+        linear-gradient(180deg, #070b13 0%, #0b1220 40%, #0b1220 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+    header{
+      display:flex;gap:14px;align-items:center;justify-content:space-between;
+      padding:14px 16px;border:1px solid var(--line);background:rgba(18,26,43,.7);
+      backdrop-filter: blur(10px);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      position: sticky; top: 10px; z-index: 10;
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:40px;height:40px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(43,108,255,.9), rgba(53,208,127,.85));
+      box-shadow: 0 10px 24px rgba(43,108,255,.25);
+    }
+    h1{font-size:16px;margin:0}
+    .sub{color:var(--muted);font-size:12px;margin-top:2px}
+    nav{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      color:var(--text);
+      padding:10px 12px;border-radius:14px;
+      cursor:pointer; user-select:none;
+      display:inline-flex;gap:8px;align-items:center;
+      transition: transform .06s ease, border-color .15s ease, background .15s ease;
+      font-weight:600;font-size:13px;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(43,108,255,.95), rgba(43,108,255,.72));
+      border-color: rgba(43,108,255,.6);
+      box-shadow: 0 12px 26px rgba(43,108,255,.25);
+    }
+    .btn.danger{
+      background: linear-gradient(180deg, rgba(255,93,108,.85), rgba(255,93,108,.55));
+      border-color: rgba(255,93,108,.55);
+    }
+    .btn.ghost{
+      background: transparent;
+      border-color: rgba(255,255,255,.12);
+    }
+    .btn.small{padding:7px 10px;border-radius:12px;font-size:12px}
+    .grid{
+      display:grid;gap:14px;margin-top:14px;
+      grid-template-columns: 1.1fr .9fr;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} header{position:relative;top:auto} }
+    .card{
+      border:1px solid var(--line);
+      background: rgba(18,26,43,.72);
+      backdrop-filter: blur(10px);
+      border-radius: var(--r);
+      padding:14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2{margin:0 0 10px 0;font-size:14px}
+    .muted{color:var(--muted);font-size:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .sep{height:1px;background:var(--line);margin:12px 0}
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:6px 10px;border-radius:999px;
+      background: rgba(29,42,74,.8);
+      border:1px solid rgba(255,255,255,.10);
+      font-size:12px;color:var(--muted);
+    }
+    .pill b{color:var(--text);font-weight:700}
+    label{font-size:12px;color:var(--muted)}
+    input[type="text"], input[type="number"], textarea, select{
+      width:100%;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(10,16,30,.6);
+      color:var(--text);
+      padding:10px 12px;border-radius:14px;
+      outline:none;
+    }
+    textarea{min-height:84px;resize:vertical}
+    .two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+    @media (max-width:520px){ .two{grid-template-columns:1fr} }
+    .list{
+      display:grid;gap:10px;
+      max-height: 520px;
+      overflow:auto;
+      padding-right:4px;
+    }
+    .qitem{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(10,16,30,.55);
+      border-radius: 14px;
+      padding:10px;
+    }
+    .qhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .qtitle{font-weight:700;font-size:13px;line-height:1.3}
+    .qmeta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+    .chip{
+      display:inline-flex;gap:6px;align-items:center;
+      background: rgba(29,42,74,.85);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      padding:3px 8px;border-radius:999px;font-size:11px;
+    }
+    .chip.ok{color:#b9ffd9;border-color: rgba(53,208,127,.45); background: rgba(53,208,127,.12)}
+    .chip.bad{color:#ffd0d6;border-color: rgba(255,93,108,.45); background: rgba(255,93,108,.12)}
+    .chip.warn{color:#ffe6b3;border-color: rgba(255,204,102,.45); background: rgba(255,204,102,.12)}
+    .hint{font-size:12px;color:var(--muted);line-height:1.5}
+    .hidden{display:none !important}
+    .toast{
+      position: fixed; left:50%; bottom: 18px; transform: translateX(-50%);
+      background: rgba(18,26,43,.92); border:1px solid rgba(255,255,255,.12);
+      padding:10px 12px;border-radius: 14px; box-shadow: var(--shadow);
+      color: var(--text); font-size: 13px;
+      max-width: 92vw;
+      z-index: 99;
+      opacity: 0; pointer-events:none; transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{opacity:1; transform: translateX(-50%) translateY(-4px)}
+    .examQ{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(10,16,30,.55);
+      border-radius: 16px;
+      padding:12px;
+    }
+    .opt{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+    .opt input{margin-top:3px}
+    .opt label{color:var(--text);font-size:13px}
+    .kpi{
+      display:grid;gap:10px;grid-template-columns: repeat(4, 1fr);
+    }
+    @media (max-width: 980px){ .kpi{grid-template-columns: repeat(2, 1fr);} }
+    .kpi .box{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(10,16,30,.55);
+      border-radius: 16px;
+      padding:10px;
+    }
+    .kpi .v{font-size:18px;font-weight:800}
+    .kpi .k{font-size:12px;color:var(--muted);margin-top:2px}
+    .right{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .dangerText{color:#ffd0d6}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>测试网站</h1>
+          <div class="sub">题库管理 · 考试 · 报告（单文件，无后端）</div>
+        </div>
+      </div>
+      <nav>
+        <button class="btn primary" id="tabBank">📚 题库</button>
+        <button class="btn" id="tabExam">📝 考试</button>
+        <button class="btn" id="tabReport">📊 报告</button>
+        <button class="btn ghost" id="btnReset">🧹 清空数据</button>
+      </nav>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="card" id="viewBank">
+        <h2>题库管理</h2>
+        <div class="row">
+          <span class="pill">题目数量：<b id="qCount">0</b></span>
+          <span class="pill">上次报告：<b id="lastReportTime">无</b></span>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="two">
+          <div>
+            <label>搜索（题干/标签）</label>
+            <input type="text" id="search" placeholder="例如：SQL / 安全 / VLAN ..." />
+          </div>
+          <div>
+            <label>类型筛选</label>
+            <select id="typeFilter">
+              <option value="">全部</option>
+              <option value="single">单选</option>
+              <option value="multi">多选</option>
+              <option value="tf">判断</option>
+              <option value="blank">填空</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="row">
+          <button class="btn primary" id="btnNew">➕ 新增题目</button>
+          <button class="btn" id="btnExport">⬇️ 导出题库</button>
+          <button class="btn" id="btnImport">⬆️ 导入题库</button>
+          <input type="file" id="importFile" class="hidden" accept="application/json" />
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="list" id="questionList"></div>
+
+        <div class="sep"></div>
+        <div class="hint">
+          小提示：题库保存在你的浏览器里（localStorage）。你也可以用“导出题库”保存一份 JSON 备份。
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="card" id="panelRight">
+        <!-- Editor -->
+        <div id="editorPanel">
+          <h2 id="editorTitle">新增 / 编辑题目</h2>
+
+          <div class="two">
+            <div>
+              <label>题型</label>
+              <select id="qType">
+                <option value="single">单选题</option>
+                <option value="multi">多选题</option>
+                <option value="tf">判断题</option>
+                <option value="blank">填空题</option>
+              </select>
+            </div>
+            <div>
+              <label>分值</label>
+              <input type="number" id="qScore" min="1" step="1" value="1" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <label>题干</label>
+            <textarea id="qStem" placeholder="请输入题目内容..."></textarea>
+          </div>
+
+          <div class="two" style="margin-top:10px">
+            <div>
+              <label>标签（可选，逗号分隔）</label>
+              <input type="text" id="qTags" placeholder="例如：IT,SQL,网络" />
+            </div>
+            <div>
+              <label>解析（可选）</label>
+              <input type="text" id="qExplain" placeholder="为什么选这个答案？" />
+            </div>
+          </div>
+
+          <div class="sep"></div>
+
+          <!-- Options area -->
+          <div id="optionsArea"></div>
+
+          <div class="right" style="margin-top:12px">
+            <button class="btn" id="btnFillDemo">✨ 生成示例</button>
+            <button class="btn primary" id="btnSaveQ">💾 保存题目</button>
+            <button class="btn danger" id="btnDeleteQ">🗑️ 删除</button>
+          </div>
+
+          <div class="sep"></div>
+          <div class="hint">
+            判断题答案：对/错。填空题答案：写“标准答案”（支持多个可接受答案，用 <b>|</b> 分隔，比如：<b>VLAN|虚拟局域网</b>）。
+          </div>
+        </div>
+
+        <!-- Exam -->
+        <div id="examPanel" class="hidden">
+          <h2>考试设置</h2>
+          <div class="two">
+            <div>
+              <label>抽题数量</label>
+              <input type="number" id="examCount" min="1" step="1" value="10" />
+            </div>
+            <div>
+              <label>限时（分钟，0=不限时）</label>
+              <input type="number" id="examMinutes" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <label>题型范围</label>
+            <div class="row" style="margin-top:6px">
+              <label class="pill"><input type="checkbox" id="pickSingle" checked /> 单选</label>
+              <label class="pill"><input type="checkbox" id="pickMulti" checked /> 多选</label>
+              <label class="pill"><input type="checkbox" id="pickTF" checked /> 判断</label>
+              <label class="pill"><input type="checkbox" id="pickBlank" checked /> 填空</label>
+            </div>
+          </div>
+
+          <div class="sep"></div>
+
+          <div class="row">
+            <button class="btn primary" id="btnStartExam">🚀 开始考试</button>
+            <span class="pill">可用题目：<b id="availableCount">0</b></span>
+          </div>
+
+          <div class="sep"></div>
+
+          <div id="examRun" class="hidden">
+            <div class="row" style="justify-content:space-between">
+              <span class="pill">进度：<b id="examProgress">0/0</b></span>
+              <span class="pill">用时：<b id="examTime">00:00</b></span>
+              <span class="pill" id="timeLeftPill" class="hidden">剩余：<b id="examLeft">--:--</b></span>
+            </div>
+
+            <div class="sep"></div>
+
+            <div id="examQuestions" style="display:grid;gap:10px"></div>
+
+            <div class="sep"></div>
+            <div class="right">
+              <button class="btn" id="btnSaveDraft">💾 保存作答</button>
+              <button class="btn danger" id="btnSubmitExam">✅ 交卷并生成报告</button>
+            </div>
+
+            <div class="hint" style="margin-top:10px">
+              “保存作答”会把当前作答存到浏览器，意外刷新也能找回。
+            </div>
+          </div>
+        </div>
+
+        <!-- Report -->
+        <div id="reportPanel" class="hidden">
+          <h2>考试报告</h2>
+          <div id="reportEmpty" class="hint">还没有报告。去“考试”页交卷后会生成。</div>
+
+          <div id="reportBody" class="hidden">
+            <div class="kpi">
+              <div class="box">
+                <div class="v" id="rScore">0</div>
+                <div class="k">得分 / 总分</div>
+              </div>
+              <div class="box">
+                <div class="v" id="rAcc">0%</div>
+                <div class="k">正确率</div>
+              </div>
+              <div class="box">
+                <div class="v" id="rTime">00:00</div>
+                <div class="k">用时</div>
+              </div>
+              <div class="box">
+                <div class="v" id="rWrong">0</div>
+                <div class="k">错题数</div>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="row">
+              <button class="btn" id="btnExportReport">⬇️ 导出报告(JSON)</button>
+              <button class="btn" id="btnPracticeWrong">🎯 只练错题</button>
+              <button class="btn danger" id="btnClearReport">🧾 清除报告</button>
+            </div>
+
+            <div class="sep"></div>
+
+            <div id="reportList" style="display:grid;gap:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/** =========================
+ *  Storage Keys
+ *  ========================= */
+const KEY_BANK = "mini_exam_bank_v1";
+const KEY_LAST_REPORT = "mini_exam_last_report_v1";
+const KEY_DRAFT = "mini_exam_draft_v1";
+
+/** =========================
+ *  Utils
+ *  ========================= */
+const $ = (id)=>document.getElementById(id);
+const uid = ()=> Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+const nowISO = ()=> new Date().toISOString();
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+function loadJSON(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){
+    return fallback;
+  }
+}
+function saveJSON(key, value){
+  localStorage.setItem(key, JSON.stringify(value));
+}
+function formatTimeSec(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const m = String(Math.floor(sec/60)).padStart(2,"0");
+  const s = String(sec%60).padStart(2,"0");
+  return `${m}:${s}`;
+}
+function typeName(t){
+  return ({single:"单选", multi:"多选", tf:"判断", blank:"填空"})[t] || t;
+}
+function normalizeTags(str){
+  return (str||"").split(",").map(s=>s.trim()).filter(Boolean);
+}
+function deepClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+function downloadJSON(filename, data){
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/** =========================
+ *  Data Model
+ *  question:
+ *  {
+ *    id, type, score,
+ *    stem, tags[], explain,
+ *    options: [{id,text}]  // single/multi only
+ *    answer: ["optId"] or ["optId","optId"] or ["T"]/"F" or ["text"]
+ *  }
+ * ========================= */
+let bank = loadJSON(KEY_BANK, []);
+let selectedId = null;
+
+// exam runtime
+let exam = null; // { items: [question], answers: {qid: userAns}, startAt, limitSec, timer }
+let report = loadJSON(KEY_LAST_REPORT, null);
+
+/** =========================
+ *  UI Tabs
+ *  ========================= */
+function showTab(tab){
+  // left is always bank list; right panel switches
+  $("viewBank").classList.toggle("hidden", tab !== "bank");
+  $("editorPanel").classList.toggle("hidden", tab !== "bank");
+  $("examPanel").classList.toggle("hidden", tab !== "exam");
+  $("reportPanel").classList.toggle("hidden", tab !== "report");
+
+  $("tabBank").classList.toggle("primary", tab === "bank");
+  $("tabExam").classList.toggle("primary", tab === "exam");
+  $("tabReport").classList.toggle("primary", tab === "report");
+
+  if(tab === "bank"){ renderBank(); renderEditor(); }
+  if(tab === "exam"){ renderExamSetup(); }
+  if(tab === "report"){ renderReport(); }
+}
+$("tabBank").onclick = ()=>showTab("bank");
+$("tabExam").onclick = ()=>showTab("exam");
+$("tabReport").onclick = ()=>showTab("report");
+
+/** =========================
+ *  Bank List
+ *  ========================= */
+function renderHeaderStats(){
+  $("qCount").textContent = bank.length;
+  const r = loadJSON(KEY_LAST_REPORT, null);
+  $("lastReportTime").textContent = r?.meta?.submittedAt
+    ? new Date(r.meta.submittedAt).toLocaleString()
+    : "无";
+}
+
+function filteredBank(){
+  const kw = ($("search").value||"").trim().toLowerCase();
+  const tf = $("typeFilter").value;
+  return bank.filter(q=>{
+    if(tf && q.type !== tf) return false;
+    if(!kw) return true;
+    const inStem = (q.stem||"").toLowerCase().includes(kw);
+    const inTags = (q.tags||[]).some(t=>t.toLowerCase().includes(kw));
+    return inStem || inTags;
+  });
+}
+
+function renderBank(){
+  renderHeaderStats();
+  const list = $("questionList");
+  const items = filteredBank();
+  list.innerHTML = "";
+
+  if(items.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "hint";
+    empty.textContent = "题库为空或没有匹配的题目。点击“新增题目”开始添加。";
+    list.appendChild(empty);
+    return;
+  }
+
+  for(const q of items){
+    const div = document.createElement("div");
+    div.className = "qitem";
+    div.style.borderColor = (q.id === selectedId) ? "rgba(43,108,255,.8)" : "rgba(255,255,255,.10)";
+    div.style.background = (q.id === selectedId) ? "rgba(43,108,255,.12)" : "rgba(10,16,30,.55)";
+    div.onclick = ()=>{
+      selectedId = q.id;
+      renderBank();
+      renderEditor();
+    };
+
+    const head = document.createElement("div");
+    head.className = "qhead";
+
+    const left = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "qtitle";
+    title.textContent = q.stem?.slice(0,80) || "(无题干)";
+    left.appendChild(title);
+
+    const meta = document.createElement("div");
+    meta.className = "qmeta";
+    meta.innerHTML = `
+      <span class="chip">${typeName(q.type)}</span>
+      <span class="chip">分值 ${q.score||1}</span>
+      ${(q.tags||[]).slice(0,3).map(t=>`<span class="chip">#${t}</span>`).join("")}
+      ${(q.tags||[]).length>3 ? `<span class="chip">+${(q.tags||[]).length-3}</span>`:""}
+    `;
+    left.appendChild(meta);
+
+    const right = document.createElement("div");
+    right.innerHTML = `<button class="btn small ghost" title="复制题目">📄 复制</button>`;
+    right.querySelector("button").onclick = (e)=>{
+      e.stopPropagation();
+      const cloned = deepClone(q);
+      cloned.id = uid();
+      cloned.stem = (cloned.stem||"") + "（副本）";
+      bank.unshift(cloned);
+      saveJSON(KEY_BANK, bank);
+      selectedId = cloned.id;
+      toast("已复制题目");
+      renderBank(); renderEditor();
+    };
+
+    head.appendChild(left);
+    head.appendChild(right);
+    div.appendChild(head);
+
+    list.appendChild(div);
+  }
+}
+
+$("search").addEventListener("input", renderBank);
+$("typeFilter").addEventListener("change", renderBank);
+
+$("btnNew").onclick = ()=>{
+  selectedId = null;
+  renderEditor(true);
+  toast("新建题目");
+};
+
+$("btnExport").onclick = ()=>{
+  downloadJSON(`题库_${new Date().toISOString().slice(0,10)}.json`, {version:1, exportedAt: nowISO(), bank});
+  toast("已导出题库");
+};
+
+$("btnImport").onclick = ()=> $("importFile").click();
+$("importFile").onchange = async (e)=>{
+  const file = e.target.files?.[0];
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const incoming = Array.isArray(data) ? data : data.bank;
+    if(!Array.isArray(incoming)) throw new Error("不是有效题库格式");
+    // simple sanitize
+    const cleaned = incoming.map(q=>({
+      id: q.id || uid(),
+      type: q.type || "single",
+      score: Number(q.score || 1),
+      stem: String(q.stem || ""),
+      tags: Array.isArray(q.tags) ? q.tags.map(String) : normalizeTags(q.tags),
+      explain: String(q.explain || ""),
+      options: Array.isArray(q.options) ? q.options.map(o=>({id:o.id||uid(), text:String(o.text||"")})) : [],
+      answer: Array.isArray(q.answer) ? q.answer.map(String) : (q.answer!=null ? [String(q.answer)] : []),
+    }));
+    bank = cleaned;
+    saveJSON(KEY_BANK, bank);
+    selectedId = bank[0]?.id || null;
+    toast("导入成功");
+    renderBank(); renderEditor();
+  }catch(err){
+    toast("导入失败：文件格式不对");
+  }finally{
+    e.target.value = "";
+  }
+};
+
+/** =========================
+ *  Editor
+ *  ========================= */
+function getCurrentQuestion(){
+  if(!selectedId) return null;
+  return bank.find(q=>q.id === selectedId) || null;
+}
+
+function renderEditor(isNew=false){
+  const q = isNew ? null : getCurrentQuestion();
+  $("btnDeleteQ").classList.toggle("hidden", !q);
+
+  if(!q){
+    // blank editor state
+    $("editorTitle").textContent = "新增题目";
+    $("qType").value = "single";
+    $("qScore").value = 1;
+    $("qStem").value = "";
+    $("qTags").value = "";
+    $("qExplain").value = "";
+    buildOptionsUI({type:"single", options:[], answer:[]});
+    return;
+  }
+
+  $("editorTitle").textContent = "编辑题目";
+  $("qType").value = q.type;
+  $("qScore").value = q.score ?? 1;
+  $("qStem").value = q.stem ?? "";
+  $("qTags").value = (q.tags||[]).join(", ");
+  $("qExplain").value = q.explain ?? "";
+  buildOptionsUI(q);
+}
+
+$("qType").onchange = ()=>{
+  // rebuild options for type change (don’t auto-save)
+  const t = $("qType").value;
+  const q = getCurrentQuestion();
+  const base = q ? deepClone(q) : {type:t, options:[], answer:[], score:1, stem:"", tags:[], explain:""};
+  base.type = t;
+  // reset answer/options if not compatible
+  if(t === "tf"){
+    base.options = [];
+    base.answer = ["T"];
+  }else if(t === "blank"){
+    base.options = [];
+    base.answer = [""];
+  }else{
+    // single/multi: ensure at least 2 options
+    if(!Array.isArray(base.options) || base.options.length < 2){
+      base.options = [{id:uid(), text:"选项A"}, {id:uid(), text:"选项B"}];
+    }
+    base.answer = (t==="single") ? [base.options[0].id] : [];
+  }
+  buildOptionsUI(base);
+};
+
+function buildOptionsUI(q){
+  const area = $("optionsArea");
+  area.innerHTML = "";
+
+  const t = q.type;
+
+  if(t === "single" || t === "multi"){
+    const wrap = document.createElement("div");
+
+    const head = document.createElement("div");
+    head.className = "row";
+    head.innerHTML = `
+      <span class="pill">选项设置</span>
+      <button class="btn small" id="addOpt">➕ 添加选项</button>
+    `;
+    wrap.appendChild(head);
+
+    const list = document.createElement("div");
+    list.style.display="grid";
+    list.style.gap="8px";
+    list.style.marginTop="10px";
+
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const ans = Array.isArray(q.answer) ? q.answer : [];
+
+    opts.forEach((opt, idx)=>{
+      const row = document.createElement("div");
+      row.className = "qitem";
+
+      const isCorrect = ans.includes(opt.id);
+      const selType = (t==="single") ? "radio" : "checkbox";
+
+      row.innerHTML = `
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div class="row" style="align-items:center;gap:10px;flex:1">
+            <input type="${selType}" name="correctPick" ${isCorrect ? "checked":""} data-oid="${opt.id}" />
+            <input type="text" value="${escapeHtml(opt.text)}" data-otxt="${opt.id}" style="flex:1" />
+          </div>
+          <button class="btn small danger" data-del="${opt.id}">删除</button>
+        </div>
+      `;
+
+      // bind change
+      row.querySelector(`input[name="correctPick"]`).onchange = ()=>{
+        const chosen = opt.id;
+        if(t==="single"){
+          // uncheck others automatically by name group; compute later on save
+        }else{
+          // multi: ok
+        }
+      };
+
+      row.querySelector(`button[data-del]`).onclick = ()=>{
+        const oid = opt.id;
+        const newOpts = opts.filter(o=>o.id !== oid);
+        if(newOpts.length < 2){
+          toast("至少需要 2 个选项");
+          return;
+        }
+        // remove from answers too
+        const newAns = ans.filter(a=>a !== oid);
+        buildOptionsUI({ ...q, options:newOpts, answer:newAns });
+      };
+
+      list.appendChild(row);
+    });
+
+    wrap.appendChild(list);
+
+    area.appendChild(wrap);
+
+    wrap.querySelector("#addOpt").onclick = ()=>{
+      const newOpts = opts.concat([{id:uid(), text:`选项${String.fromCharCode(65+opts.length)}`}]);
+      buildOptionsUI({ ...q, options:newOpts, answer:ans });
+    };
+
+    // helper note
+    const note = document.createElement("div");
+    note.className="hint";
+    note.style.marginTop="10px";
+    note.innerHTML = t==="single"
+      ? "勾选一个正确答案（单选）。"
+      : "可勾选多个正确答案（多选）。";
+    area.appendChild(note);
+    return;
+  }
+
+  if(t === "tf"){
+    const box = document.createElement("div");
+    box.className="qitem";
+    box.innerHTML = `
+      <div class="row" style="gap:14px">
+        <span class="pill">正确答案</span>
+        <label class="pill"><input type="radio" name="tf" value="T" checked /> 对</label>
+        <label class="pill"><input type="radio" name="tf" value="F" /> 错</label>
+      </div>
+    `;
+    // set current
+    const cur = (q.answer && q.answer[0]) || "T";
+    box.querySelector(`input[name="tf"][value="${cur}"]`).checked = true;
+    area.appendChild(box);
+    return;
+  }
+
+  if(t === "blank"){
+    const box = document.createElement("div");
+    box.className="qitem";
+    box.innerHTML = `
+      <label>标准答案（可多个，用 | 分隔）</label>
+      <input type="text" id="blankAnswer" placeholder="例如：VLAN|虚拟局域网" value="${escapeHtml((q.answer && q.answer[0]) || "")}" />
+      <div class="hint" style="margin-top:8px">判分规则：忽略前后空格；不区分大小写；任意一个候选答案匹配就算正确。</div>
+    `;
+    area.appendChild(box);
+    return;
+  }
+}
+
+function collectEditorToQuestion(existingId){
+  const type = $("qType").value;
+  const score = Number($("qScore").value || 1);
+  const stem = $("qStem").value.trim();
+  const tags = normalizeTags($("qTags").value);
+  const explain = $("qExplain").value.trim();
+
+  if(!stem) throw new Error("题干不能为空");
+
+  let options = [];
+  let answer = [];
+
+  if(type === "single" || type === "multi"){
+    // options from DOM
+    const optInputs = $("optionsArea").querySelectorAll('input[type="text"][data-otxt]');
+    const pickInputs = $("optionsArea").querySelectorAll('input[name="correctPick"][data-oid]');
+    const map = new Map();
+
+    optInputs.forEach(inp=>{
+      const oid = inp.getAttribute("data-otxt");
+      map.set(oid, inp.value.trim());
+    });
+
+    options = Array.from(map.entries()).map(([id,text])=>({id, text: text || "（空选项）"}));
+
+    const chosen = Array.from(pickInputs)
+      .filter(inp=>inp.checked)
+      .map(inp=>inp.getAttribute("data-oid"));
+
+    if(type === "single"){
+      if(chosen.length !== 1) throw new Error("单选题必须且只能选择 1 个正确答案");
+      answer = [chosen[0]];
+    }else{
+      if(chosen.length < 1) throw new Error("多选题至少选择 1 个正确答案");
+      // stable sort by option order
+      const order = new Map(options.map((o,i)=>[o.id,i]));
+      answer = chosen.sort((a,b)=>(order.get(a)-order.get(b)));
+    }
+  }
+
+  if(type === "tf"){
+    const v = $("optionsArea").querySelector('input[name="tf"]:checked')?.value || "T";
+    answer = [v];
+  }
+
+  if(type === "blank"){
+    const v = $("optionsArea").querySelector("#blankAnswer")?.value || "";
+    if(!v.trim()) throw new Error("填空题必须填写标准答案");
+    answer = [v.trim()];
+  }
+
+  return {
+    id: existingId || uid(),
+    type, score,
+    stem, tags, explain,
+    options, answer,
+    updatedAt: nowISO(),
+    createdAt: existingId ? (getCurrentQuestion()?.createdAt || nowISO()) : nowISO(),
+  };
+}
+
+$("btnSaveQ").onclick = ()=>{
+  try{
+    const q = getCurrentQuestion();
+    const next = collectEditorToQuestion(q?.id);
+    if(q){
+      const idx = bank.findIndex(x=>x.id===q.id);
+      bank[idx] = next;
+    }else{
+      bank.unshift(next);
+      selectedId = next.id;
+    }
+    saveJSON(KEY_BANK, bank);
+    toast("已保存");
+    renderBank();
+    renderEditor();
+  }catch(err){
+    toast(err.message || "保存失败");
+  }
+};
+
+$("btnDeleteQ").onclick = ()=>{
+  const q = getCurrentQuestion();
+  if(!q) return;
+  if(!confirm("确定删除这道题？")) return;
+  bank = bank.filter(x=>x.id !== q.id);
+  saveJSON(KEY_BANK, bank);
+  selectedId = bank[0]?.id || null;
+  toast("已删除");
+  renderBank(); renderEditor();
+};
+
+$("btnFillDemo").onclick = ()=>{
+  const t = $("qType").value;
+  if(t === "single"){
+    $("qStem").value = "以下哪项是 VLAN 的作用？";
+    $("qTags").value = "网络,基础";
+    $("qExplain").value = "VLAN 用于二层逻辑隔离广播域。";
+    $("qScore").value = 1;
+    const demo = {
+      type:"single",
+      options:[
+        {id:uid(), text:"提升 CPU 性能"},
+        {id:uid(), text:"隔离广播域/逻辑划分网络"},
+        {id:uid(), text:"替代路由器实现三层转发"},
+        {id:uid(), text:"自动加密所有流量"}
+      ],
+      answer:[]
+    };
+    demo.answer = [demo.options[1].id];
+    buildOptionsUI(demo);
+  }else if(t === "multi"){
+    $("qStem").value = "以下哪些属于常见的备份策略？（多选）";
+    $("qTags").value = "运维,备份";
+    $("qExplain").value = "全量/增量/差异是常见备份类型。";
+    $("qScore").value = 2;
+    const demo = {
+      type:"multi",
+      options:[
+        {id:uid(), text:"全量备份"},
+        {id:uid(), text:"增量备份"},
+        {id:uid(), text:"差异备份"},
+        {id:uid(), text:"随机备份（Random Backup）"}
+      ],
+      answer:[]
+    };
+    demo.answer = [demo.options[0].id, demo.options[1].id, demo.options[2].id];
+    buildOptionsUI(demo);
+  }else if(t === "tf"){
+    $("qStem").value = "SQL 的 INNER JOIN 只返回两表匹配的记录。";
+    $("qTags").value = "SQL,基础";
+    $("qExplain").value = "INNER JOIN 只保留匹配行。";
+    $("qScore").value = 1;
+    buildOptionsUI({type:"tf", answer:["T"]});
+  }else{
+    $("qStem").value = "HTTPS 默认端口是 ____ 。";
+    $("qTags").value = "网络,安全";
+    $("qExplain").value = "HTTPS 默认端口是 443。";
+    $("qScore").value = 1;
+    buildOptionsUI({type:"blank", answer:["443"]});
+  }
+  toast("已生成示例（记得保存）");
+};
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[s]);
+}
+
+/** =========================
+ *  Exam
+ *  ========================= */
+function renderExamSetup(){
+  $("availableCount").textContent = getAvailableQuestions().length;
+  // show run panel if draft exists and matches
+  const draft = loadJSON(KEY_DRAFT, null);
+  if(draft?.exam){
+    // show note only; user can start again to overwrite
+  }
+}
+
+function getPickTypes(){
+  const types = [];
+  if($("pickSingle").checked) types.push("single");
+  if($("pickMulti").checked) types.push("multi");
+  if($("pickTF").checked) types.push("tf");
+  if($("pickBlank").checked) types.push("blank");
+  return types;
+}
+
+function getAvailableQuestions(){
+  const types = getPickTypes();
+  return bank.filter(q=>types.includes(q.type));
+}
+
+$("pickSingle").onchange = renderExamSetup;
+$("pickMulti").onchange = renderExamSetup;
+$("pickTF").onchange = renderExamSetup;
+$("pickBlank").onchange = renderExamSetup;
+
+$("btnStartExam").onclick = ()=>{
+  const available = getAvailableQuestions();
+  if(available.length === 0){
+    toast("没有可用题目（请先添加题目或勾选题型）");
+    return;
+  }
+  const n = Math.max(1, Math.floor(Number($("examCount").value || 1)));
+  const mins = Math.max(0, Math.floor(Number($("examMinutes").value || 0)));
+  const picked = shuffle(available).slice(0, Math.min(n, available.length));
+
+  exam = {
+    items: deepClone(picked),
+    answers: {},
+    startAt: Date.now(),
+    limitSec: mins>0 ? mins*60 : 0,
+    timer: null
+  };
+  saveJSON(KEY_DRAFT, {exam, savedAt: nowISO()});
+  startExamUI();
+  toast("考试开始");
+};
+
+function startExamUI(){
+  $("examRun").classList.remove("hidden");
+  renderExamQuestions();
+  runExamTimer();
+}
+
+function runExamTimer(){
+  if(exam?.timer) clearInterval(exam.timer);
+  const tick = ()=>{
+    if(!exam) return;
+    const elapsed = Math.floor((Date.now() - exam.startAt)/1000);
+    $("examTime").textContent = formatTimeSec(elapsed);
+    $("examProgress").textContent = `${countAnswered()}/${exam.items.length}`;
+
+    if(exam.limitSec>0){
+      $("timeLeftPill").classList.remove("hidden");
+      const left = exam.limitSec - elapsed;
+      $("examLeft").textContent = formatTimeSec(left);
+      if(left <= 0){
+        clearInterval(exam.timer);
+        exam.timer = null;
+        toast("时间到，已自动交卷");
+        submitExam();
+      }
+    }else{
+      $("timeLeftPill").classList.add("hidden");
+    }
+  };
+  tick();
+  exam.timer = setInterval(tick, 300);
+}
+
+function countAnswered(){
+  let c=0;
+  for(const q of exam.items){
+    const a = exam.answers[q.id];
+    if(a == null) continue;
+    if(q.type === "blank"){
+      if(String(a).trim() !== "") c++;
+    }else if(Array.isArray(a)){
+      if(a.length>0) c++;
+    }else{
+      c++;
+    }
+  }
+  return c;
+}
+
+function renderExamQuestions(){
+  const box = $("examQuestions");
+  box.innerHTML = "";
+  exam.items.forEach((q, idx)=>{
+    const div = document.createElement("div");
+    div.className = "examQ";
+    div.innerHTML = `
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div style="flex:1">
+          <div class="qtitle">Q${idx+1}. ${escapeHtml(q.stem)}</div>
+          <div class="qmeta">
+            <span class="chip">${typeName(q.type)}</span>
+            <span class="chip">分值 ${q.score||1}</span>
+            ${(q.tags||[]).slice(0,4).map(t=>`<span class="chip">#${escapeHtml(t)}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="ansArea"></div>
+    `;
+    const area = div.querySelector(".ansArea");
+
+    if(q.type === "single"){
+      const cur = exam.answers[q.id]?.[0] || null;
+      q.options.forEach(opt=>{
+        const line = document.createElement("div");
+        line.className="opt";
+        line.innerHTML = `
+          <input type="radio" name="a_${q.id}" value="${opt.id}" ${cur===opt.id ? "checked":""} />
+          <label>${escapeHtml(opt.text)}</label>
+        `;
+        line.querySelector("input").onchange = (e)=>{
+          exam.answers[q.id] = [e.target.value];
+          saveJSON(KEY_DRAFT, {exam, savedAt: nowISO()});
+        };
+        area.appendChild(line);
+      });
+    }
+
+    if(q.type === "multi"){
+      const cur = new Set(exam.answers[q.id] || []);
+      q.options.forEach(opt=>{
+        const line = document.createElement("div");
+        line.className="opt";
+        line.innerHTML = `
+          <input type="checkbox" value="${opt.id}" ${cur.has(opt.id) ? "checked":""} />
+          <label>${escapeHtml(opt.text)}</label>
+        `;
+        line.querySelector("input").onchange = (e)=>{
+          const set = new Set(exam.answers[q.id] || []);
+          if(e.target.checked) set.add(opt.id); else set.delete(opt.id);
+          exam.answers[q.id] = Array.from(set);
+          saveJSON(KEY_DRAFT, {exam, savedAt: nowISO()});
+        };
+        area.appendChild(line);
+      });
+      const hint = document.createElement("div");
+      hint.className="hint";
+      hint.style.marginTop="8px";
+      hint.textContent = "多选题：勾选你认为正确的所有选项。";
+      area.appendChild(hint);
+    }
+
+    if(q.type === "tf"){
+      const cur = exam.answers[q.id]?.[0] || null;
+      ["T","F"].forEach(v=>{
+        const text = v==="T" ? "对" : "错";
+        const line = document.createElement("div");
+        line.className="opt";
+        line.innerHTML = `
+          <input type="radio" name="a_${q.id}" value="${v}" ${cur===v ? "checked":""} />
+          <label>${text}</label>
+        `;
+        line.querySelector("input").onchange = (e)=>{
+          exam.answers[q.id] = [e.target.value];
+          saveJSON(KEY_DRAFT, {exam, savedAt: nowISO()});
+        };
+        area.appendChild(line);
+      });
+    }
+
+    if(q.type === "blank"){
+      const cur = exam.answers[q.id] || "";
+      const inp = document.createElement("input");
+      inp.type="text";
+      inp.value = cur;
+      inp.placeholder="请输入答案…";
+      inp.oninput = ()=>{
+        exam.answers[q.id] = inp.value;
+        saveJSON(KEY_DRAFT, {exam, savedAt: nowISO()});
+      };
+      area.appendChild(inp);
+
+      const hint = document.createElement("div");
+      hint.className="hint";
+      hint.style.marginTop="8px";
+      hint.textContent = "填空题：提交后会按标准答案判分（忽略大小写与首尾空格）。";
+      area.appendChild(hint);
+    }
+
+    box.appendChild(div);
+  });
+}
+
+$("btnSaveDraft").onclick = ()=>{
+  if(!exam){ toast("当前没有进行中的考试"); return; }
+  saveJSON(KEY_DRAFT, {exam, savedAt: nowISO()});
+  toast("已保存作答");
+};
+
+$("btnSubmitExam").onclick = ()=>{
+  if(!exam){ toast("当前没有进行中的考试"); return; }
+  submitExam();
+};
+
+function normalizeBlank(s){
+  return String(s ?? "").trim().toLowerCase();
+}
+function isBlankCorrect(std, user){
+  const stdRaw = String(std||"");
+  const candidates = stdRaw.split("|").map(x=>normalizeBlank(x)).filter(Boolean);
+  const u = normalizeBlank(user);
+  return candidates.includes(u);
+}
+
+function gradeQuestion(q, userAns){
+  const full = Number(q.score || 1);
+  if(q.type === "blank"){
+    const ok = isBlankCorrect(q.answer?.[0], userAns);
+    return {ok, got: ok ? full : 0};
+  }
+  if(q.type === "tf"){
+    const ok = (q.answer?.[0] || "") === (userAns?.[0] || "");
+    return {ok, got: ok ? full : 0};
+  }
+  if(q.type === "single"){
+    const ok = (q.answer?.[0] || "") === (userAns?.[0] || "");
+    return {ok, got: ok ? full : 0};
+  }
+  if(q.type === "multi"){
+    const a = Array.isArray(q.answer) ? q.answer.slice().sort() : [];
+    const u = Array.isArray(userAns) ? userAns.slice().sort() : [];
+    const ok = a.length === u.length && a.every((v,i)=>v===u[i]);
+    return {ok, got: ok ? full : 0};
+  }
+  return {ok:false, got:0};
+}
+
+function submitExam(){
+  const submittedAt = nowISO();
+  const elapsedSec = Math.floor((Date.now() - exam.startAt)/1000);
+
+  // grade
+  let total=0, got=0, wrong=0;
+  const details = exam.items.map((q)=>{
+    const user = exam.answers[q.id];
+    const g = gradeQuestion(q, user);
+    total += Number(q.score||1);
+    got += g.got;
+    if(!g.ok) wrong++;
+
+    // build readable answers
+    const optMap = new Map((q.options||[]).map(o=>[o.id,o.text]));
+    const correctText = (()=>{
+      if(q.type==="blank") return q.answer?.[0] || "";
+      if(q.type==="tf") return (q.answer?.[0]==="T") ? "对" : "错";
+      return (q.answer||[]).map(id=>optMap.get(id) || id).join("、");
+    })();
+    const userText = (()=>{
+      if(user == null) return "";
+      if(q.type==="blank") return String(user);
+      if(q.type==="tf") return (user?.[0]==="T") ? "对" : "错";
+      return (user||[]).map(id=>optMap.get(id) || id).join("、");
+    })();
+
+    return {
+      qid: q.id,
+      type: q.type,
+      score: Number(q.score||1),
+      stem: q.stem,
+      tags: q.tags||[],
+      explain: q.explain||"",
+      correct: correctText,
+      user: userText,
+      ok: g.ok,
+      got: g.got,
+      options: q.options||[],
+      rawCorrect: q.answer||[],
+      rawUser: user
+    };
+  });
+
+  const acc = total>0 ? Math.round((got/total)*100) : 0;
+
+  report = {
+    meta: {
+      submittedAt,
+      elapsedSec,
+      totalScore: total,
+      gotScore: got,
+      accuracy: acc,
+      wrongCount: wrong
+    },
+    details
+  };
+
+  saveJSON(KEY_LAST_REPORT, report);
+  localStorage.removeItem(KEY_DRAFT);
+
+  if(exam?.timer) clearInterval(exam.timer);
+  exam = null;
+
+  toast("已生成报告");
+  showTab("report");
+}
+
+/** =========================
+ *  Report
+ *  ========================= */
+function renderReport(){
+  const r = loadJSON(KEY_LAST_REPORT, null);
+  if(!r){
+    $("reportEmpty").classList.remove("hidden");
+    $("reportBody").classList.add("hidden");
+    return;
+  }
+  $("reportEmpty").classList.add("hidden");
+  $("reportBody").classList.remove("hidden");
+
+  $("rScore").textContent = `${r.meta.gotScore}/${r.meta.totalScore}`;
+  $("rAcc").textContent = `${r.meta.accuracy}%`;
+  $("rTime").textContent = formatTimeSec(r.meta.elapsedSec);
+  $("rWrong").textContent = r.meta.wrongCount;
+
+  const list = $("reportList");
+  list.innerHTML = "";
+  r.details.forEach((d, idx)=>{
+    const div = document.createElement("div");
+    div.className="qitem";
+    div.innerHTML = `
+      <div class="qhead">
+        <div style="flex:1">
+          <div class="qtitle">Q${idx+1}. ${escapeHtml(d.stem)}</div>
+          <div class="qmeta">
+            <span class="chip">${typeName(d.type)}</span>
+            <span class="chip">得分 ${d.got}/${d.score}</span>
+            <span class="chip ${d.ok ? "ok":"bad"}">${d.ok ? "✅ 正确" : "❌ 错误"}</span>
+            ${(d.tags||[]).slice(0,4).map(t=>`<span class="chip">#${escapeHtml(t)}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="hint">
+        <div>你的答案： <b class="${d.ok ? "" : "dangerText"}">${escapeHtml(d.user || "（未作答）")}</b></div>
+        <div>正确答案： <b>${escapeHtml(d.correct || "")}</b></div>
+        ${d.explain ? `<div style="margin-top:6px">解析：${escapeHtml(d.explain)}</div>` : ""}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+$("btnExportReport").onclick = ()=>{
+  const r = loadJSON(KEY_LAST_REPORT, null);
+  if(!r){ toast("没有报告"); return; }
+  downloadJSON(`报告_${new Date(r.meta.submittedAt).toISOString().slice(0,10)}.json`, r);
+  toast("已导出报告");
+};
+
+$("btnClearReport").onclick = ()=>{
+  if(!confirm("确定清除报告吗？")) return;
+  localStorage.removeItem(KEY_LAST_REPORT);
+  report = null;
+  toast("已清除报告");
+  renderHeaderStats();
+  renderReport();
+};
+
+$("btnPracticeWrong").onclick = ()=>{
+  const r = loadJSON(KEY_LAST_REPORT, null);
+  if(!r){ toast("没有报告"); return; }
+  const wrongIds = r.details.filter(d=>!d.ok).map(d=>d.qid);
+  if(wrongIds.length === 0){
+    toast("没有错题，太强了");
+    return;
+  }
+  const wrongQs = bank.filter(q=>wrongIds.includes(q.id));
+  exam = {
+    items: deepClone(wrongQs),
+    answers: {},
+    startAt: Date.now(),
+    limitSec: 0,
+    timer: null
+  };
+  saveJSON(KEY_DRAFT, {exam, savedAt: nowISO()});
+  showTab("exam");
+  startExamUI();
+  toast("开始错题练习");
+};
+
+/** =========================
+ *  Global Reset
+ *  ========================= */
+$("btnReset").onclick = ()=>{
+  if(!confirm("确定清空所有题库和报告数据？（不可恢复）")) return;
+  localStorage.removeItem(KEY_BANK);
+  localStorage.removeItem(KEY_LAST_REPORT);
+  localStorage.removeItem(KEY_DRAFT);
+  bank = [];
+  report = null;
+  exam = null;
+  selectedId = null;
+  toast("已清空");
+  showTab("bank");
+};
+
+/** =========================
+ *  Startup
+ *  ========================= */
+function boot(){
+  // if empty bank, seed with a few sample questions
+  if(bank.length === 0){
+    const q1 = {
+      id: uid(),
+      type:"single",
+      score:1,
+      stem:"以下哪项属于关系型数据库？",
+      tags:["SQL","基础"],
+      explain:"MySQL 是常见关系型数据库。",
+      options:[
+        {id:uid(), text:"MySQL"},
+        {id:uid(), text:"Redis"},
+        {id:uid(), text:"MongoDB"},
+        {id:uid(), text:"Elasticsearch"},
+      ],
+      answer:[]
+    };
+    q1.answer = [q1.options[0].id];
+
+    const q2 = {
+      id: uid(),
+      type:"tf",
+      score:1,
+      stem:"VLAN 主要用于在二层网络中进行逻辑隔离。",
+      tags:["网络","基础"],
+      explain:"VLAN 在交换网络上划分广播域。",
+      options:[],
+      answer:["T"]
+    };
+
+    const q3 = {
+      id: uid(),
+      type:"blank",
+      score:1,
+      stem:"HTTP 默认端口是 ____ 。",
+      tags:["网络","基础"],
+      explain:"HTTP 默认端口是 80。",
+      options:[],
+      answer:["80"]
+    };
+
+    bank = [q1,q2,q3];
+    saveJSON(KEY_BANK, bank);
+  }
+  selectedId = bank[0]?.id || null;
+
+  // restore draft exam if exists
+  const draft = loadJSON(KEY_DRAFT, null);
+  if(draft?.exam?.items?.length){
+    // restore and show exam tab with prompt
+    exam = draft.exam;
+    // rebuild timer baseline: if it was paused, keep startAt as stored
+    showTab("exam");
+    $("examRun").classList.remove("hidden");
+    renderExamQuestions();
+    runExamTimer();
+    toast("已恢复上次未完成的考试作答");
+  }else{
+    showTab("bank");
+  }
+
+  renderHeaderStats();
+}
+boot();
+</script>
+</body>
+</html>
